@@ -1,0 +1,5 @@
+{
+  "reflectors": [
+    {"name": "XLXPRV", "reflector_type": "DCS", "ipv4": "172.29.73.2"}
+  ]
+}

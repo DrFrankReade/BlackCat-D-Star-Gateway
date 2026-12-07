@@ -1,0 +1,13 @@
+*
+!Dockerfile
+!harness.py
+!test_*.py
+!speech.py
+!gateway.toml
+!station.py
+!terminal/
+!terminal/*.py
+!terminal/*.css
+!terminal/*.js
+!terminal/black-cat.png
+terminal/__pycache__/

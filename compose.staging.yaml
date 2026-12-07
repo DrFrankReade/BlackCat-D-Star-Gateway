@@ -1,0 +1,15 @@
+# Run the built gateway alongside an existing radio service before LAN cutover.
+services:
+  gateway:
+    network_mode: none
+    command:
+      - --bind
+      - 127.0.0.1
+      - --advertise
+      - ${GATEWAY_IP:-192.0.2.10}
+      - --radio
+      - ${RADIO_IP:-192.0.2.20}
+      - --status-bind
+      - 127.0.0.1
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8073/status', timeout=2).close()"]

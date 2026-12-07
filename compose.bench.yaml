@@ -1,0 +1,3 @@
+services:
+  gateway:
+    entrypoint: ["python", "-u", "harness.py"]

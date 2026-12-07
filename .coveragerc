@@ -1,0 +1,18 @@
+[run]
+source = .
+omit =
+    test_*.py
+    */test_*.py
+    scripts/*
+    qualify.py
+    logs/*
+    vendor/*
+    private-xlxd/*
+
+[report]
+include_namespace_packages = True
+include =
+    station.py
+    harness.py
+    speech.py
+    terminal/*.py

@@ -1,0 +1,24 @@
+services:
+  reflector:
+    build: ./private-xlxd
+    image: dstar-private-xlxd:2.7.0
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks:
+      reflector:
+        ipv4_address: 172.29.73.2
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qi ':7563 ' /proc/net/udp"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+networks:
+  reflector:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.29.73.0/29

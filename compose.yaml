@@ -1,0 +1,80 @@
+name: dstar_tcpterm
+
+services:
+  gateway:
+    build: .
+    image: dstar-terminal-gateway:local
+    pull_policy: never
+    entrypoint: ["python", "-u", "station.py"]
+    depends_on:
+      database:
+        condition: service_healthy
+    network_mode: host
+    environment:
+      DSTAR_CALLSIGN: ${DSTAR_CALLSIGN:-N0CALL}
+      DSTAR_TERMINAL: ${DSTAR_TERMINAL:-N0CALL T}
+      DSTAR_OPERATOR: ${DSTAR_OPERATOR:-N0CALL}
+    command:
+      - --bind
+      - ${GATEWAY_BIND_IP:-${GATEWAY_IP:-192.0.2.10}}
+      - --advertise
+      - ${GATEWAY_IP:-192.0.2.10}
+      - --radio
+      - ${RADIO_IP:-192.0.2.20}
+      - --status-bind
+      - ${GATEWAY_STATUS_BIND:-127.0.0.1}
+    volumes:
+      - captures:/app/logs
+      - ./gateway.toml:/app/gateway.toml:ro
+      - station:/state
+      - pgsocket:/run/postgresql:ro
+      - ${DSTAR_HOSTS_FILE:-./DStar_Hosts.example.json}:/seed/DStar_Hosts.json:ro
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://${GATEWAY_STATUS_BIND:-127.0.0.1}:8073/status', timeout=2).close()
+      interval: 10s
+      timeout: 4s
+      retries: 3
+
+  database:
+    image: postgres:17-bookworm
+    network_mode: none
+    command: ["postgres", "-c", "listen_addresses="]
+    environment:
+      POSTGRES_USER: gateway
+      POSTGRES_DB: gateway
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - pgsocket:/var/run/postgresql
+    restart: unless-stopped
+    healthcheck:
+      # First boot also opens this socket for a temporary initialization server.
+      test: ["CMD-SHELL", "grep -qx postgres /proc/1/comm && psql -X -w -h /var/run/postgresql -U gateway -d gateway -Atqc 'SELECT 1'"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  dev:
+    profiles: [dev]
+    image: dstar-terminal-gateway:local
+    pull_policy: never
+    network_mode: none
+    user: "${DEV_UID:-1000}:${DEV_GID:-1000}"
+    environment:
+      HOME: /tmp
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+    entrypoint: []
+    command: ["python", "-m", "unittest", "-v"]
+
+volumes:
+  captures:
+  station:
+  pgsocket:
+  postgres:
