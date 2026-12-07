@@ -38,3 +38,19 @@ On the IC-9700, select **Internal Gateway (LAN)**, set **Gateway Repeater (Serve
 New stations start with client transmission to reflectors disabled. Select **Enable client transmission to reflectors** in **Admin → Settings** when you are ready to send traffic upstream. **Links** shows the active modules and their listeners. **Radios** lets you send a private voice announcement to a connected radio. **Moderation** manages bans and transmit restrictions.
 
 For a radio that keeps the reflector address selected as **TO**, enable **Cowboy Linking** in Settings. Key the desired address once to link, wait for confirmation, then key the same address again to talk.
+
+## Admin console screenshots
+
+These examples use simulated radio sessions and documentation-only network addresses.
+
+### Overview
+
+![Overview showing three demo radios, two reflector links, and recent station activity](docs/screenshots/overview.png)
+
+### Radios
+
+![Radios page showing the demo terminals, their link state, and per-radio controls](docs/screenshots/radios.png)
+
+### Links
+
+![Links page showing the reflector modules and the number of listeners on each](docs/screenshots/links.png)
